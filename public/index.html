@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 Redirect Automation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>404 Redirect Automation</h1>
+            <p>Convert Google Search Console 404 reports into redirect files using AI</p>
+        </header>
+
+        <main>
+            <div class="upload-section">
+                <div class="card">
+                    <h2>1. Upload GSC 404 Report</h2>
+                    <div class="upload-area" id="gsc-upload">
+                        <div class="upload-content">
+                            <div class="upload-icon">📁</div>
+                            <p>Drop your GSC 404 CSV file here or click to browse</p>
+                            <input type="file" id="gsc-file" accept=".csv" hidden>
+                            <button type="button" onclick="document.getElementById('gsc-file').click()">Choose File</button>
+                        </div>
+                        <div class="file-info" id="gsc-file-info" style="display: none;">
+                            <span class="file-name"></span>
+                            <button type="button" class="remove-file" onclick="removeGSCFile()">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>2. Provide Sitemap</h2>
+                    <div class="sitemap-options">
+                        <div class="tab-buttons">
+                            <button type="button" class="tab-button active" onclick="switchSitemapTab('url')">Sitemap URL</button>
+                            <button type="button" class="tab-button" onclick="switchSitemapTab('xml')">Paste XML</button>
+                        </div>
+                        
+                        <div class="tab-content" id="sitemap-url-tab">
+                            <div class="input-group">
+                                <input type="url" id="sitemap-url" placeholder="https://example.com/sitemap.xml" required>
+                                <button type="button" id="validate-sitemap">Validate</button>
+                            </div>
+                            <p class="help-text">Enter the URL to your sitemap.xml file</p>
+                        </div>
+                        
+                        <div class="tab-content hidden" id="sitemap-xml-tab">
+                            <div class="xml-input-group">
+                                <textarea id="sitemap-xml" placeholder="Paste your sitemap.xml content here..." rows="8"></textarea>
+                                <div class="input-group">
+                                    <input type="url" id="base-url" placeholder="https://example.com (optional base URL)">
+                                    <button type="button" id="parse-xml">Parse XML</button>
+                                </div>
+                            </div>
+                            <p class="help-text">Paste the XML content of your sitemap if the URL is blocked or inaccessible</p>
+                        </div>
+                    </div>
+                    <div class="sitemap-status" id="sitemap-status"></div>
+                </div>
+
+                <div class="card">
+                    <h2>3. Configure API</h2>
+                    <div class="input-group">
+                        <input type="password" id="api-key" placeholder="Google Gemini API Key" required>
+                        <button type="button" id="test-api">Test</button>
+                    </div>
+                    <div class="api-status" id="api-status"></div>
+                </div>
+            </div>
+
+            <div class="process-section" style="display: none;" id="process-section">
+                <div class="card">
+                    <h2>Processing</h2>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-text" id="progress-text">0% Complete</div>
+                    </div>
+                    <div class="processing-status" id="processing-status">Ready to process...</div>
+                </div>
+            </div>
+
+            <div class="results-section" style="display: none;" id="results-section">
+                <div class="card">
+                    <h2>Results</h2>
+                    <div class="results-summary" id="results-summary"></div>
+                    <div class="results-table-container">
+                        <table class="results-table" id="results-table">
+                            <thead>
+                                <tr>
+                                    <th>404 URL</th>
+                                    <th>Suggested Redirect</th>
+                                    <th>Confidence</th>
+                                    <th>Type</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Export Options</h2>
+                    <div class="export-buttons">
+                        <button type="button" id="export-yoast" class="export-btn">
+                            <span class="btn-icon">📄</span>
+                            Download Yoast CSV
+                        </button>
+                        <button type="button" id="export-htaccess" class="export-btn">
+                            <span class="btn-icon">⚙️</span>
+                            Copy .htaccess Rules
+                        </button>
+                        <button type="button" id="preview-export" class="export-btn secondary">
+                            <span class="btn-icon">👁️</span>
+                            Preview Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <button type="button" id="process-btn" class="primary-btn" disabled>
+                    Start Processing
+                </button>
+                <button type="button" id="reset-btn" class="secondary-btn" onclick="resetForm()">
+                    Reset
+                </button>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 404 Redirect Automation - Powered by Google Gemini AI</p>
+        </footer>
+    </div>
+
+    <div class="modal" id="preview-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Preview</h3>
+                <span class="modal-close" onclick="closePreviewModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <pre id="preview-content"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" onclick="closePreviewModal()">Close</button>
+                <button type="button" class="primary-btn" id="copy-preview">Copy to Clipboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
